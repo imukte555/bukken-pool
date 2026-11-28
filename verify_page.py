@@ -232,7 +232,7 @@ def main(path):
            f"1枚目の写真 {len(firsts) - len(dead_p)}/{len(firsts)}件 表示可")
 
     # 一覧のサムネ・見開きの写真に、物件でない写真（店舗外観・周辺施設・ロゴ）が出ていないか
-    _bad = re.compile(r"(/shop/img/|_s\d+[ot]\.jpg|_s\d+\.jpg|brand\.png|/logo|noimage|no_image|nophoto|no_photo)", re.I)
+    _bad = re.compile(r"(/shop/img/|_s\d+[ot]\.jpg|_s\d+\.jpg|brand\.png|/logo|noimage|no_image|nophoto|no_photo|Dummy_Photo)", re.I)
     _thumbs = [H.unescape(u) for u in re.findall(r"<div class=\"thumb\"><img[^>]*src='([^']+)'", h)]
     _bt = [u for u in _thumbs if _bad.search(u)]
     if _bt:

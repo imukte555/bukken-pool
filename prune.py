@@ -50,7 +50,7 @@ def main():
             v["sibs"] = [s for s in v["sibs"] if s["url"] not in dead_sibs]
     # 公開前チェックで落ちる写真（物件でない・開けない代表写真）を先に外す
     import watcher as W
-    bad = re.compile(r"(/shop/img/|_s\d+[ot]\.jpg|_s\d+\.jpg|brand\.png|/logo|noimage|no_image|nophoto|no_photo)", re.I)
+    bad = re.compile(r"(/shop/img/|_s\d+[ot]\.jpg|_s\d+\.jpg|brand\.png|/logo|noimage|no_image|nophoto|no_photo|Dummy_Photo)", re.I)
     for k, v in data.items():
         if v.get("photos"):
             v["photos"] = [u for u in v["photos"] if not bad.search(u)]
