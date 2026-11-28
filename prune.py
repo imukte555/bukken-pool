@@ -48,8 +48,21 @@ def main():
     for k, v in data.items():
         if "sibs" in v:
             v["sibs"] = [s for s in v["sibs"] if s["url"] not in dead_sibs]
+    # 公開前チェックで落ちる写真（物件でない・開けない代表写真）を先に外す
+    import watcher as W
+    bad = re.compile(r"(/shop/img/|_s\d+[ot]\.jpg|_s\d+\.jpg|brand\.png|/logo|noimage|no_image|nophoto|no_photo)", re.I)
+    for k, v in data.items():
+        if v.get("photos"):
+            v["photos"] = [u for u in v["photos"] if not bad.search(u)]
+    thumbs = dict(re.findall(r'<div class="card"\s+data-id="([^"]+)".*?<div class="thumb"><img[^>]*src=\'([^\']+)\'', html, re.S))
+    with ThreadPoolExecutor(8) as ex:
+        alive = dict(zip(thumbs, ex.map(lambda k: not bad.search(thumbs[k]) and W.image_alive(thumbs[k]), thumbs)))
+    bad_thumb = [k for k, a in alive.items() if not a and k in data and k not in ended]
+    print("bad thumbs", bad_thumb)
+    ended += bad_thumb
     if not ended and not dead_sibs:
-        return
+        # 写真の掃除だけでも書き戻す
+        pass
     for k in ended:
         html = re.sub(r'<div class="card"\s+data-id="%s".*?(?=<div class="card"|</main>)' % re.escape(k), "", html, flags=re.S)
         del data[k]
