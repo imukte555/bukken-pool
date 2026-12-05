@@ -60,6 +60,11 @@ def main():
     bad_thumb = [k for k, a in alive.items() if not a and k in data and k not in ended]
     print("bad thumbs", bad_thumb)
     ended += bad_thumb
+    # 2LDK未満は載せない（土地は間取りが無いので対象外）
+    small = [k for k, v in data.items() if k not in ended and v.get("type") != "land"
+             and not W.layout_is_2ldk_or_more(v.get("layout") or "")]
+    print("under 2LDK", small)
+    ended += small
     if not ended and not dead_sibs:
         # 写真の掃除だけでも書き戻す
         pass

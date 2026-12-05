@@ -3656,8 +3656,9 @@ def apply_rent_filters(item):
         note_reject("間取りが不明(賃貸)")
         return False
     # 1DK+S は部屋が2つあるので通す（sho判断 2026-09-21）
-    if "ワンルーム" in lay or re.fullmatch(r"1(K|R|DK)", lay):
-        note_reject("間取りが1K/1DK/1R(賃貸)")
+    # 賃貸も2LDK以上だけ（sho指示 2026-12-05「2LDK未満これからいらん」）
+    if not layout_is_2ldk_or_more(lay):
+        note_reject("間取りが2LDK未満(賃貸)")
         return False
     # 駅ごとの許容エリア
     addr = item.get("addr", "")
@@ -3689,9 +3690,7 @@ def layout_is_2ldk_or_more(layout: str) -> bool:
     rooms, kind = int(m.group(1)), m.group(2)
     if "LDK" not in kind:
         return False                      # 2DK・3DK などは対象外
-    # 1SLDK は納戸ぶんを1部屋と数えて2LDK相当
-    if rooms == 1:
-        return "S" in kind
+    # 1SLDK・1LDK+S も2LDK未満として外す（sho指示 2026-12-05「2LDK未満いらん」）
     return rooms >= 2
 
 def passes_except_walk(item):

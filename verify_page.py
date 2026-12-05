@@ -242,6 +242,13 @@ def main(path):
         if _bp:
             ng(f"見開きの写真に物件でない写真: {_bp}枚")
 
+    # --- 間取り: 2LDK未満は載せない（sho指示 2026-12-05）---
+    if mj:
+        _small = [i for i, d in data.items() if d.get("type") != "land"
+                  and not W.layout_is_2ldk_or_more(d.get("layout") or "")]
+        if _small:
+            ng(f"2LDK未満が{len(_small)}件: {_small[:5]}")
+
     # --- 駅 ---
     tabs = re.findall(r"data-f='station' data-v='([^']+)'", h)
     want = W.PRIORITY_STATIONS + [s for s in W.STATIONS
