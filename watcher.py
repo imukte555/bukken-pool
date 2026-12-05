@@ -4324,7 +4324,9 @@ def image_alive(url: str, timeout: int = 12) -> bool:
         r = requests.get(url, headers=HTTP_HEADERS, timeout=timeout,
                          stream=True)
         ok = (r.status_code == 200
-              and "image" in (r.headers.get("Content-Type") or ""))
+              and "image" in (r.headers.get("Content-Type") or "")
+              # SUUMOは消えた写真を maintenance.jpg へ302で飛ばす
+              and "maintenance" not in r.url)
         body = r.content if ok else b""
         r.close()
         if ok and _too_small_image(body):
@@ -4339,6 +4341,7 @@ def image_alive(url: str, timeout: int = 12) -> bool:
         r = _creq.get(url, impersonate="chrome", timeout=timeout)
         return (r.status_code == 200
                 and "image" in (r.headers.get("Content-Type") or "")
+                and "maintenance" not in str(r.url)
                 and not _too_small_image(r.content))
     except Exception:
         return False
